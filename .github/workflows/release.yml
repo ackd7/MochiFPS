@@ -1,0 +1,87 @@
+name: Build and Release MochiFPS
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore src/MochiFPS/MochiFPS.csproj -r win-x64
+
+      - name: Publish self-contained single-file executable (win-x64)
+        run: >
+          dotnet publish src/MochiFPS/MochiFPS.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          -o publish/win-x64
+
+      - name: Package portable ZIP archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Copy-Item "publish/win-x64/MochiFPS.exe" "artifacts/MochiFPS.exe"
+          Compress-Archive -Path "publish/win-x64/*" -DestinationPath "artifacts/MochiFPS-win-x64.zip" -Force
+          Get-ChildItem artifacts
+
+      - name: Determine release tag
+        id: tag
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like "refs/tags/*") {
+            $tagName = $env:GITHUB_REF_NAME
+          } else {
+            $tagName = "v1.0.0"
+          }
+          echo "name=$tagName" >> $env:GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: MochiFPS ${{ steps.tag.outputs.name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## MochiFPS ${{ steps.tag.outputs.name }}
+
+            轻量级 Windows 游戏帧率、功耗与温度监控工具，UI 参考 `mochi-compose` 与 `miuix`（G2 连续圆角 + Liquid Glass 磨砂玻璃风格）。
+
+            ### 主要特性
+            - **零注入 ETW 帧率监测**：基于 Windows ETW (`DXGI` / `D3D9` / `DxgKrnl`)，支持 DX9/11/12/Vulkan/OpenGL，无反作弊注入风险
+            - **全硬件功耗与温度监控**：实时读取 CPU / GPU / 主板 / 硬盘温度与功耗
+            - **极低后台占用**：关闭主窗口到托盘且无游戏运行时自动暂停传感器轮询
+            - **进程黑名单**：内置常见非游戏软件黑名单，支持从当前运行进程一键屏蔽
+            - **游戏结束性能报告**：自动统计全程平均帧率、1% Low、CPU/GPU 平均与峰值功耗/温度、耗电量及交互式曲线图
+            - **开机延迟自启动**：通过 Windows 计划任务原生延迟启动（支持自定义 0–600 秒）
+
+            ### 使用说明
+            下载 `MochiFPS-win-x64.zip` 解压后运行 `MochiFPS.exe`（或直接运行单文件 `MochiFPS.exe`）。首次运行需授予管理员权限以启用 ETW 帧率引擎与硬件传感器驱动。
+          files: |
+            artifacts/MochiFPS-win-x64.zip
+            artifacts/MochiFPS.exe

@@ -1,0 +1,556 @@
+<Window x:Class="MochiFPS.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:MochiFPS.Controls"
+        Title="MochiFPS"
+        Width="980" Height="660"
+        MinWidth="860" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        FontFamily="Segoe UI Variable, Microsoft YaHei UI">
+
+    <controls:SquircleBorder CornerRadius="26"
+                             Background="{StaticResource WindowAmbientGradient}"
+                             EnableSpecularRim="True"
+                             BorderThickness="1.2"
+                             Margin="10">
+        <controls:SquircleBorder.Effect>
+            <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.55" Color="Black"/>
+        </controls:SquircleBorder.Effect>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Liquid Glass Capsule Sidebar -->
+            <Border Grid.Column="0" Background="#10FFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="0,0,1,0">
+                <Grid Margin="14,18,14,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Brand Header -->
+                    <StackPanel Grid.Row="0" Margin="6,2,6,22" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <controls:SquircleBorder CornerRadius="10" Width="32" Height="32" Background="{StaticResource AccentBlueBrush}" EnableSpecularRim="True">
+                                <TextBlock Text="M" FontSize="17" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </controls:SquircleBorder>
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="MochiFPS" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Text="Liquid Glass Monitor" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Navigation Pills -->
+                    <StackPanel Grid.Row="1">
+                        <RadioButton x:Name="NavDashboard" Content="  实时概览" GroupName="MainNav" IsChecked="True" Style="{StaticResource MiuixNavRadioStyle}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavOsd" Content="  游戏悬浮窗" GroupName="MainNav" Style="{StaticResource MiuixNavRadioStyle}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavBlacklist" Content="  进程黑名单" GroupName="MainNav" Style="{StaticResource MiuixNavRadioStyle}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavHistory" Content="  游玩记录" GroupName="MainNav" Style="{StaticResource MiuixNavRadioStyle}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavSettings" Content="  启动与设置" GroupName="MainNav" Style="{StaticResource MiuixNavRadioStyle}" Checked="Nav_Checked"/>
+                    </StackPanel>
+
+                    <!-- Bottom Status Pill -->
+                    <controls:SquircleBorder Grid.Row="2" CornerRadius="16" Background="#14FFFFFF" Padding="12,10">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="EtwStatusDot" Width="8" Height="8" Fill="{StaticResource AccentMintBrush}" Margin="0,0,7,0"/>
+                                <TextBlock x:Name="TxtEtwStatus" Text="ETW 引擎运行中" FontSize="11.5" FontWeight="SemiBold" Foreground="#E2E8F0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtMemoryFootprint" Text="低占用后台模式" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </controls:SquircleBorder>
+                </Grid>
+            </Border>
+
+            <!-- Right Content Area -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="52"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Custom Frameless Glass Titlebar -->
+                <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Margin="22,0,16,0">
+                    <TextBlock x:Name="TxtPageTitle" Text="实时概览" FontSize="18" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="—" ToolTip="最小化" Style="{StaticResource TitleBarButtonStyle}" Margin="0,0,4,0" Click="Minimize_Click"/>
+                        <Button Content="✕" ToolTip="隐藏到系统托盘" Style="{StaticResource TitleBarButtonStyle}" Click="HideToTray_Click"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Page 1: Dashboard -->
+                <ScrollViewer x:Name="PageDashboard" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="22,4,22,22">
+                    <StackPanel>
+                        <!-- Hero Live FPS Card -->
+                        <controls:SquircleBorder CornerRadius="22" Background="{StaticResource HeroAccentGlassBrush}" Padding="20,16" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border x:Name="BadgeGameState" Background="#3334D399" CornerRadius="8" Padding="8,3" Margin="0,0,10,0">
+                                            <TextBlock x:Name="TxtGameStateBadge" Text="待机监测中" FontSize="11" FontWeight="SemiBold" Foreground="#6EE7B7"/>
+                                        </Border>
+                                        <TextBlock x:Name="TxtActiveGameName" Text="启动任意游戏后自动检测帧率与功耗" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Bottom">
+                                        <TextBlock x:Name="TxtDashFps" Text="--" FontSize="44" FontWeight="Bold" Foreground="White"/>
+                                        <TextBlock Text="FPS" FontSize="15" FontWeight="SemiBold" Foreground="#CBD5E1" Margin="6,0,22,9"/>
+                                        <StackPanel VerticalAlignment="Bottom" Margin="0,0,20,7">
+                                            <TextBlock Text="1% Low" FontSize="10.5" Foreground="#94A3B8"/>
+                                            <TextBlock x:Name="TxtDashOnePct" Text="-- FPS" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource AccentMintBrush}"/>
+                                        </StackPanel>
+                                        <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,7">
+                                            <TextBlock Text="帧时间" FontSize="10.5" Foreground="#94A3B8"/>
+                                            <TextBlock x:Name="TxtDashFrameTime" Text="-- ms" FontSize="15" FontWeight="SemiBold" Foreground="#E2E8F0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                    <TextBlock Text="整机估算功耗 (CPU+GPU)" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right"/>
+                                    <TextBlock x:Name="TxtDashTotalPower" Text="-- W" FontSize="26" FontWeight="Bold" Foreground="{StaticResource AccentAmberBrush}" HorizontalAlignment="Right" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </controls:SquircleBorder>
+
+                        <!-- Hardware Summary Cards (CPU / GPU / RAM) -->
+                        <UniformGrid Columns="3" Margin="0,0,0,14">
+                            <!-- CPU -->
+                            <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="16,14" Margin="0,0,12,0">
+                                <StackPanel>
+                                    <TextBlock Text="处理器 (CPU)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}"/>
+                                    <TextBlock x:Name="TxtCpuName" Text="检测中..." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,10"/>
+                                    <Grid>
+                                        <StackPanel HorizontalAlignment="Left">
+                                            <TextBlock Text="温度" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock x:Name="TxtDashCpuTemp" Text="-- °C" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                                        </StackPanel>
+                                        <StackPanel HorizontalAlignment="Right">
+                                            <TextBlock Text="功耗" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                                            <TextBlock x:Name="TxtDashCpuPower" Text="-- W" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock x:Name="TxtDashCpuLoad" Text="占用率 --%" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </controls:SquircleBorder>
+
+                            <!-- GPU -->
+                            <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="16,14" Margin="0,0,12,0">
+                                <StackPanel>
+                                    <TextBlock Text="显卡 (GPU)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource AccentPurpleBrush}"/>
+                                    <TextBlock x:Name="TxtGpuName" Text="检测中..." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,10"/>
+                                    <Grid>
+                                        <StackPanel HorizontalAlignment="Left">
+                                            <TextBlock Text="温度" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock x:Name="TxtDashGpuTemp" Text="-- °C" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                                        </StackPanel>
+                                        <StackPanel HorizontalAlignment="Right">
+                                            <TextBlock Text="功耗" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                                            <TextBlock x:Name="TxtDashGpuPower" Text="-- W" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentPurpleBrush}" HorizontalAlignment="Right"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock x:Name="TxtDashGpuLoad" Text="占用率 --%" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </controls:SquircleBorder>
+
+                            <!-- RAM -->
+                            <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="内存 (RAM)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource AccentAmberBrush}"/>
+                                    <TextBlock Text="物理内存占用" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,10"/>
+                                    <TextBlock x:Name="TxtDashRam" Text="-- / -- GB" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                                    <TextBlock x:Name="TxtDashGpuVram" Text="显存 -- / -- MB" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,0"/>
+                                </StackPanel>
+                            </controls:SquircleBorder>
+                        </UniformGrid>
+
+                        <!-- Live Power & Temperature Chart -->
+                        <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="16,14" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="实时功耗监控曲线 (CPU + GPU)" FontSize="13.5" FontWeight="SemiBold" Foreground="White"/>
+                                    <TextBlock Text="● GPU (紫)   ● CPU (青)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <controls:LiquidChart x:Name="LivePowerChart" Height="165"/>
+                            </StackPanel>
+                        </controls:SquircleBorder>
+
+                        <!-- All Hardware Sensors Card -->
+                        <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="16,14">
+                            <StackPanel>
+                                <TextBlock Text="全部硬件温度与功耗传感器" FontSize="13.5" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10"/>
+                                <ItemsControl x:Name="SensorList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#14FFFFFF" BorderThickness="0,0,0,1" Padding="4,7">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="64"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" Background="#1AFFFFFF" CornerRadius="6" Padding="6,2" HorizontalAlignment="Left">
+                                                        <TextBlock Text="{Binding HardwareCategory}" FontSize="10.5" Foreground="#CBD5E1"/>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="#E2E8F0" FontSize="12.5" TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{Binding HardwareName}" Foreground="#94A3B8"/>
+                                                        <Run Text=" · "/>
+                                                        <Run Text="{Binding SensorName}"/>
+                                                    </TextBlock>
+                                                    <TextBlock Grid.Column="2" Text="{Binding FormattedValue}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </controls:SquircleBorder>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Page 2: OSD Settings -->
+                <ScrollViewer x:Name="PageOsd" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="22,4,22,22">
+                    <StackPanel>
+                        <!-- Master OSD Card -->
+                        <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="18,14" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,4,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="启用游戏悬浮窗 (Liquid Glass OSD)" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                                        <TextBlock Text="采用轻量化半透明磨砂玻璃胶囊，置顶且不抢占游戏焦点" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="ChkOsdEnabled" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/>
+                                </Grid>
+
+                                <Border Height="1" Background="#16FFFFFF" Margin="0,2,0,12"/>
+
+                                <Grid Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="仅在检测到游戏运行时显示" FontSize="14" FontWeight="Medium" Foreground="White"/>
+                                        <TextBlock Text="关闭后将在桌面常驻显示，方便随时查看硬件状态" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="ChkOsdOnlyInGame" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/>
+                                </Grid>
+
+                                <Border Height="1" Background="#16FFFFFF" Margin="0,2,0,12"/>
+
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="悬浮窗位置与鼠标穿透" FontSize="14" FontWeight="Medium" Foreground="White"/>
+                                        <TextBlock Text="解锁后可直接拖动悬浮窗到屏幕任意位置，锁定后自动恢复鼠标穿透" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnToggleOsdLock" Content="解锁拖动位置" Style="{StaticResource MiuixAccentButtonStyle}" HorizontalAlignment="Right" Click="ToggleOsdLock_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </controls:SquircleBorder>
+
+                        <!-- Position, Opacity & Scale Card -->
+                        <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="18,14" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="位置预设与外观" FontSize="13.5" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,12"/>
+                                <WrapPanel Margin="0,0,0,16">
+                                    <Button Content="左上角" Tag="TopLeft" Style="{StaticResource MiuixPillButtonStyle}" Margin="0,0,8,0" Click="OsdCorner_Click"/>
+                                    <Button Content="右上角" Tag="TopRight" Style="{StaticResource MiuixPillButtonStyle}" Margin="0,0,8,0" Click="OsdCorner_Click"/>
+                                    <Button Content="左下角" Tag="BottomLeft" Style="{StaticResource MiuixPillButtonStyle}" Margin="0,0,8,0" Click="OsdCorner_Click"/>
+                                    <Button Content="右下角" Tag="BottomRight" Style="{StaticResource MiuixPillButtonStyle}" Click="OsdCorner_Click"/>
+                                </WrapPanel>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="52"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="玻璃不透明度" FontSize="13" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                                    <Slider x:Name="SliderOsdOpacity" Grid.Column="1" Minimum="0.4" Maximum="1.0" TickFrequency="0.05" Style="{StaticResource MiuixSliderStyle}" ValueChanged="OsdSlider_Changed"/>
+                                    <TextBlock x:Name="TxtOsdOpacityVal" Grid.Column="2" Text="86%" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="52"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="缩放比例" FontSize="13" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                                    <Slider x:Name="SliderOsdScale" Grid.Column="1" Minimum="0.8" Maximum="1.45" TickFrequency="0.05" Style="{StaticResource MiuixSliderStyle}" ValueChanged="OsdSlider_Changed"/>
+                                    <TextBlock x:Name="TxtOsdScaleVal" Grid.Column="2" Text="100%" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </controls:SquircleBorder>
+
+                        <!-- Metrics Visibility Card -->
+                        <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="18,14">
+                            <StackPanel>
+                                <TextBlock Text="显示指标选择" FontSize="13.5" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10"/>
+                                <UniformGrid Columns="2">
+                                    <DockPanel Margin="0,6,18,6"><TextBlock Text="实时帧率 (FPS)" Foreground="#E2E8F0" VerticalAlignment="Center"/><CheckBox x:Name="ChkShowFps" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/></DockPanel>
+                                    <DockPanel Margin="18,6,0,6"><TextBlock Text="1% Low 帧率" Foreground="#E2E8F0" VerticalAlignment="Center"/><CheckBox x:Name="ChkShowOnePct" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/></DockPanel>
+                                    <DockPanel Margin="0,6,18,6"><TextBlock Text="帧时间 (ms)" Foreground="#E2E8F0" VerticalAlignment="Center"/><CheckBox x:Name="ChkShowFrameTime" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/></DockPanel>
+                                    <DockPanel Margin="18,6,0,6"><TextBlock Text="帧时间波形图" Foreground="#E2E8F0" VerticalAlignment="Center"/><CheckBox x:Name="ChkShowSparkline" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/></DockPanel>
+                                    <DockPanel Margin="0,6,18,6"><TextBlock Text="CPU 温度 (°C)" Foreground="#E2E8F0" VerticalAlignment="Center"/><CheckBox x:Name="ChkShowCpuTemp" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/></DockPanel>
+                                    <DockPanel Margin="18,6,0,6"><TextBlock Text="CPU 功耗 (W)" Foreground="#E2E8F0" VerticalAlignment="Center"/><CheckBox x:Name="ChkShowCpuPower" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/></DockPanel>
+                                    <DockPanel Margin="0,6,18,6"><TextBlock Text="GPU 温度 (°C)" Foreground="#E2E8F0" VerticalAlignment="Center"/><CheckBox x:Name="ChkShowGpuTemp" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/></DockPanel>
+                                    <DockPanel Margin="18,6,0,6"><TextBlock Text="GPU 功耗 (W)" Foreground="#E2E8F0" VerticalAlignment="Center"/><CheckBox x:Name="ChkShowGpuPower" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/></DockPanel>
+                                    <DockPanel Margin="0,6,18,6"><TextBlock Text="内存占用 (RAM)" Foreground="#E2E8F0" VerticalAlignment="Center"/><CheckBox x:Name="ChkShowRam" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="OsdSetting_Changed"/></DockPanel>
+                                </UniformGrid>
+                            </StackPanel>
+                        </controls:SquircleBorder>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Page 3: Process Blacklist -->
+                <Grid x:Name="PageBlacklist" Grid.Row="1" Visibility="Collapsed" Margin="22,4,22,22">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Current Blacklist -->
+                    <controls:SquircleBorder Grid.Column="0" CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="16,14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                <TextBlock Text="已屏蔽进程（不检测）" FontSize="14" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"/>
+                                <Button Content="恢复默认" Style="{StaticResource MiuixPillButtonStyle}" Padding="10,5" FontSize="11.5" HorizontalAlignment="Right" Click="ResetBlacklist_Click"/>
+                            </DockPanel>
+
+                            <Grid Grid.Row="1" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtManualBlacklist" Style="{StaticResource MiuixTextBoxStyle}" ToolTip="输入进程名（例如 chrome 或 WeChat）" Margin="0,0,8,0"/>
+                                <Button Grid.Column="1" Content="添加" Style="{StaticResource MiuixAccentButtonStyle}" Padding="14,8" Click="AddManualBlacklist_Click"/>
+                            </Grid>
+
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="BlacklistItems">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#12FFFFFF" CornerRadius="12" Padding="12,8" Margin="0,0,0,6">
+                                                <DockPanel>
+                                                    <TextBlock Text="{Binding}" Foreground="#E2E8F0" FontSize="13" VerticalAlignment="Center"/>
+                                                    <Button Content="移除" Tag="{Binding}" Style="{StaticResource MiuixPillButtonStyle}" Padding="10,4" FontSize="11" HorizontalAlignment="Right" Click="RemoveBlacklist_Click"/>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </controls:SquircleBorder>
+
+                    <!-- Right: Running Processes Picker -->
+                    <controls:SquircleBorder Grid.Column="2" CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="16,14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                <TextBlock Text="当前运行进程（点击屏蔽）" FontSize="14" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"/>
+                                <Button Content="刷新列表" Style="{StaticResource MiuixPillButtonStyle}" Padding="10,5" FontSize="11.5" HorizontalAlignment="Right" Click="RefreshProcesses_Click"/>
+                            </DockPanel>
+
+                            <TextBox x:Name="TxtSearchProcess" Grid.Row="1" Style="{StaticResource MiuixTextBoxStyle}" Margin="0,0,0,10" TextChanged="SearchProcess_TextChanged"/>
+
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="RunningProcessList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#12FFFFFF" CornerRadius="12" Padding="12,8" Margin="0,0,0,6">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                                        <TextBlock Text="{Binding ProcessName}" Foreground="White" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding DisplaySubtitle}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="+ 屏蔽" Tag="{Binding ProcessName}" Style="{StaticResource MiuixPillButtonStyle}" Padding="10,5" FontSize="11.5" Click="BlacklistRunningProcess_Click"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </controls:SquircleBorder>
+                </Grid>
+
+                <!-- Page 4: Session History -->
+                <ScrollViewer x:Name="PageHistory" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="22,4,22,22">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtEmptyHistory" Text="暂无游玩记录。游戏结束后会自动生成帧率与功耗报告并保存在此处。"
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="4,16,0,0" Visibility="Collapsed"/>
+
+                        <ItemsControl x:Name="HistoryList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <controls:SquircleBorder CornerRadius="18" Background="{StaticResource CardBgBrush}" Padding="16,14" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold" Foreground="White"/>
+                                                    <TextBlock Text="{Binding FormattedStartTime}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                    <TextBlock FontSize="12.5" Foreground="{StaticResource AccentMintBrush}" Margin="0,0,16,0">
+                                                        <Run Text="平均 "/><Run Text="{Binding AverageFps, StringFormat=F1}" FontWeight="SemiBold"/><Run Text=" FPS"/>
+                                                    </TextBlock>
+                                                    <TextBlock FontSize="12.5" Foreground="#CBD5E1" Margin="0,0,16,0">
+                                                        <Run Text="1% Low "/><Run Text="{Binding OnePercentLowFps, StringFormat=F1}"/>
+                                                    </TextBlock>
+                                                    <TextBlock FontSize="12.5" Foreground="{StaticResource AccentAmberBrush}" Margin="0,0,16,0">
+                                                        <Run Text="平均功耗 "/><Run Text="{Binding AverageTotalPowerW, StringFormat=F0}" FontWeight="SemiBold"/><Run Text=" W"/>
+                                                    </TextBlock>
+                                                    <TextBlock FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}">
+                                                        <Run Text="时长 "/><Run Text="{Binding FormattedDuration}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="查看报告" Tag="{Binding}" Style="{StaticResource MiuixAccentButtonStyle}" Padding="14,7" Margin="0,0,8,0" Click="OpenHistoryReport_Click"/>
+                                                <Button Content="删除" Tag="{Binding Id}" Style="{StaticResource MiuixPillButtonStyle}" Padding="12,7" Click="DeleteHistoryReport_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </controls:SquircleBorder>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Page 5: Startup & App Settings -->
+                <ScrollViewer x:Name="PageSettings" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="22,4,22,22">
+                    <StackPanel>
+                        <!-- Auto-Start & Boot Delay Card -->
+                        <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="18,16" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="开机自动启动（Windows 计划任务）" FontSize="14.5" FontWeight="SemiBold" Foreground="White"/>
+                                        <TextBlock Text="原生延迟触发，在倒计时结束前完全不启动进程，零开机资源占用且无需 UAC 弹窗" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="ChkAutoStart" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="AutoStartSwitch_Changed"/>
+                                </Grid>
+
+                                <Border Height="1" Background="#16FFFFFF" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="开机延迟启动时间（秒）" FontSize="13.5" FontWeight="Medium" Foreground="White" Margin="0,0,0,8"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="82"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="SliderBootDelay" Minimum="0" Maximum="300" IsSnapToTickEnabled="True" TickFrequency="5" Style="{StaticResource MiuixSliderStyle}" ValueChanged="SliderBootDelay_ValueChanged" Margin="0,0,12,0"/>
+                                    <TextBox x:Name="TxtBootDelaySeconds" Grid.Column="1" Style="{StaticResource MiuixTextBoxStyle}" Text="15" HorizontalContentAlignment="Center"/>
+                                </Grid>
+
+                                <WrapPanel Margin="0,0,0,14">
+                                    <Button Content="立即 (0秒)" Tag="0" Style="{StaticResource MiuixPillButtonStyle}" Padding="12,5" FontSize="11.5" Margin="0,0,8,0" Click="QuickDelay_Click"/>
+                                    <Button Content="15秒" Tag="15" Style="{StaticResource MiuixPillButtonStyle}" Padding="12,5" FontSize="11.5" Margin="0,0,8,0" Click="QuickDelay_Click"/>
+                                    <Button Content="30秒" Tag="30" Style="{StaticResource MiuixPillButtonStyle}" Padding="12,5" FontSize="11.5" Margin="0,0,8,0" Click="QuickDelay_Click"/>
+                                    <Button Content="60秒" Tag="60" Style="{StaticResource MiuixPillButtonStyle}" Padding="12,5" FontSize="11.5" Margin="0,0,8,0" Click="QuickDelay_Click"/>
+                                    <Button Content="120秒" Tag="120" Style="{StaticResource MiuixPillButtonStyle}" Padding="12,5" FontSize="11.5" Click="QuickDelay_Click"/>
+                                </WrapPanel>
+
+                                <DockPanel>
+                                    <TextBlock x:Name="TxtAutoStartStatus" Text="提示：修改延迟秒数后请点击右侧按钮应用" FontSize="12" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Center"/>
+                                    <Button Content="应用开机自启配置" Style="{StaticResource MiuixAccentButtonStyle}" HorizontalAlignment="Right" Click="ApplyAutoStart_Click"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </controls:SquircleBorder>
+
+                        <!-- General Behavior Card -->
+                        <controls:SquircleBorder CornerRadius="20" Background="{StaticResource CardBgBrush}" Padding="18,16">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="启动时自动最小化到系统托盘" FontSize="14" FontWeight="Medium" Foreground="White"/>
+                                        <TextBlock Text="后台静默待机，关闭主界面后自动暂停空闲传感器轮询以降低占用" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="ChkStartMinimized" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="GeneralSetting_Changed"/>
+                                </Grid>
+
+                                <Border Height="1" Background="#16FFFFFF" Margin="0,0,0,14"/>
+
+                                <Grid Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="游戏结束后自动弹出帧率与功耗总结报告" FontSize="14" FontWeight="Medium" Foreground="White"/>
+                                        <TextBlock Text="展示全程平均帧率、1% Low、CPU/GPU 功耗温度曲线及耗电量" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="ChkShowSummary" Style="{StaticResource MiuixSwitchStyle}" HorizontalAlignment="Right" Click="GeneralSetting_Changed"/>
+                                </Grid>
+
+                                <Border Height="1" Background="#16FFFFFF" Margin="0,0,0,14"/>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="160"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="生成报告的最短游玩时长（秒）" FontSize="14" FontWeight="Medium" Foreground="White"/>
+                                        <TextBlock Text="避免误点打开游戏几秒钟就弹出报告" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Slider x:Name="SliderMinDuration" Width="105" Minimum="5" Maximum="120" IsSnapToTickEnabled="True" TickFrequency="5" Style="{StaticResource MiuixSliderStyle}" ValueChanged="GeneralSlider_Changed"/>
+                                        <TextBlock x:Name="TxtMinDurationVal" Text="15s" Width="38" TextAlignment="Right" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Height="1" Background="#16FFFFFF" Margin="0,0,0,14"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="硬件传感器采样频率" FontSize="14" FontWeight="Medium" Foreground="White"/>
+                                        <TextBlock Text="较低的刷新频率可进一步降低 CPU 后台占用" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="BtnPoll500" Content="500ms" Tag="500" Style="{StaticResource MiuixPillButtonStyle}" Padding="12,6" Margin="0,0,6,0" Click="PollingInterval_Click"/>
+                                        <Button x:Name="BtnPoll1000" Content="1000ms (推荐)" Tag="1000" Style="{StaticResource MiuixPillButtonStyle}" Padding="12,6" Margin="0,0,6,0" Click="PollingInterval_Click"/>
+                                        <Button x:Name="BtnPoll2000" Content="2000ms" Tag="2000" Style="{StaticResource MiuixPillButtonStyle}" Padding="12,6" Click="PollingInterval_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </controls:SquircleBorder>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </controls:SquircleBorder>
+</Window>

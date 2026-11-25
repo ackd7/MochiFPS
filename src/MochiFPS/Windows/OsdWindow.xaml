@@ -1,0 +1,108 @@
+<Window x:Class="MochiFPS.Windows.OsdWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:MochiFPS.Controls"
+        Title="MochiFPS OSD"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight">
+
+    <Grid x:Name="RootGrid" Margin="4">
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="OsdScaleTransform" ScaleX="1" ScaleY="1"/>
+        </Grid.LayoutTransform>
+
+        <controls:SquircleBorder x:Name="GlassCard"
+                                 CornerRadius="18"
+                                 Background="#CC0E131D"
+                                 EnableSpecularRim="True"
+                                 BorderThickness="1.1"
+                                 Padding="14,10">
+            <StackPanel Orientation="Vertical">
+                <!-- Unlock drag hint banner -->
+                <Border x:Name="DragHintBar"
+                        Visibility="Collapsed"
+                        Background="#333482FF"
+                        CornerRadius="8"
+                        Padding="8,3"
+                        Margin="0,0,0,8">
+                    <TextBlock Text="✥ 拖动悬浮窗调整位置（完成后点击锁定）"
+                               Foreground="#93C5FD"
+                               FontSize="10.5"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"/>
+                </Border>
+
+                <!-- Primary FPS Row -->
+                <StackPanel x:Name="FpsRow" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <TextBlock x:Name="TxtFps"
+                                   Text="--"
+                                   FontSize="28"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource AccentMintBrush}"
+                                   FontFamily="Segoe UI Variable, Segoe UI"/>
+                        <TextBlock Text="FPS"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Margin="4,0,0,5"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SubFpsPanel" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtOnePctLow"
+                                   Text="1% Low --"
+                                   FontSize="11"
+                                   Foreground="#CBD5E1"/>
+                        <TextBlock x:Name="TxtFrameTime"
+                                   Text="-- ms"
+                                   FontSize="10.5"
+                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </StackPanel>
+
+                    <controls:MiniSparkline x:Name="Sparkline"
+                                            Width="58" Height="24"
+                                            Margin="12,0,0,0"
+                                            VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Subtle glass divider -->
+                <Border x:Name="MetricsDivider"
+                        Height="1"
+                        Background="#22FFFFFF"
+                        Margin="0,7,0,7"/>
+
+                <!-- Hardware Metrics Grid -->
+                <UniformGrid x:Name="HardwareMetricsPanel" Columns="2" HorizontalAlignment="Stretch">
+                    <!-- CPU -->
+                    <StackPanel x:Name="CpuMetricBox" Margin="0,0,12,0">
+                        <TextBlock Text="CPU" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="TxtCpuTemp" Text="--°C" FontSize="12.5" FontWeight="SemiBold" Foreground="White" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="TxtCpuPower" Text="--W" FontSize="12" Foreground="#94A3B8"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- GPU -->
+                    <StackPanel x:Name="GpuMetricBox">
+                        <TextBlock Text="GPU" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource AccentPurpleBrush}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="TxtGpuTemp" Text="--°C" FontSize="12.5" FontWeight="SemiBold" Foreground="White" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="TxtGpuPower" Text="--W" FontSize="12" Foreground="#94A3B8"/>
+                        </StackPanel>
+                    </StackPanel>
+                </UniformGrid>
+
+                <!-- Optional RAM row -->
+                <StackPanel x:Name="RamMetricBox" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed">
+                    <TextBlock Text="RAM" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource AccentAmberBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="TxtRam" Text="-- / -- GB" FontSize="11.5" Foreground="#E2E8F0"/>
+                </StackPanel>
+            </StackPanel>
+        </controls:SquircleBorder>
+    </Grid>
+</Window>
