@@ -6,6 +6,7 @@ public sealed class FpsSnapshot
 {
     public DateTime Timestamp { get; set; } = DateTime.Now;
     public int ProcessId { get; set; }
+    public IntPtr WindowHandle { get; set; }
     public string ProcessName { get; set; } = string.Empty;
     public string WindowTitle { get; set; } = string.Empty;
     public bool IsGameActive { get; set; }

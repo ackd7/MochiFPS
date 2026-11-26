@@ -55,6 +55,8 @@ public sealed class SettingsService
                     loaded.AutoStartDelaySeconds = Math.Clamp(loaded.AutoStartDelaySeconds, 0, 600);
                     loaded.OsdOpacity = Math.Clamp(loaded.OsdOpacity, 0.35, 1.0);
                     loaded.OsdScale = Math.Clamp(loaded.OsdScale, 0.75, 1.6);
+                    loaded.OsdMarginX = Math.Clamp(loaded.OsdMarginX, 0, 120);
+                    loaded.OsdMarginY = Math.Clamp(loaded.OsdMarginY, 0, 120);
                     return loaded;
                 }
             }
@@ -164,23 +166,28 @@ public sealed class SettingsService
         return new List<GameSessionReport>();
     }
 
+    private void PersistSessionsLocked()
+    {
+        try
+        {
+            string json = JsonSerializer.Serialize(SessionHistory, JsonOptions);
+            File.WriteAllText(_sessionsPath, json);
+        }
+        catch
+        {
+            // Ignore disk write failure
+        }
+    }
+
     public void AddSessionReport(GameSessionReport report)
     {
         lock (_sync)
         {
             SessionHistory.Insert(0, report);
-            if (SessionHistory.Count > 30)
-                SessionHistory.RemoveRange(30, SessionHistory.Count - 30);
+            if (SessionHistory.Count > 200)
+                SessionHistory.RemoveRange(200, SessionHistory.Count - 200);
 
-            try
-            {
-                string json = JsonSerializer.Serialize(SessionHistory, JsonOptions);
-                File.WriteAllText(_sessionsPath, json);
-            }
-            catch
-            {
-                // Ignore disk write failure
-            }
+            PersistSessionsLocked();
         }
 
         HistoryChanged?.Invoke();
@@ -193,19 +200,44 @@ public sealed class SettingsService
         {
             changed = SessionHistory.RemoveAll(r => r.Id == reportId) > 0;
             if (changed)
-            {
-                try
-                {
-                    string json = JsonSerializer.Serialize(SessionHistory, JsonOptions);
-                    File.WriteAllText(_sessionsPath, json);
-                }
-                catch
-                {
-                    // Ignore
-                }
-            }
+                PersistSessionsLocked();
         }
 
         if (changed) HistoryChanged?.Invoke();
+    }
+
+    public void ClearSessionHistory()
+    {
+        lock (_sync)
+        {
+            if (SessionHistory.Count == 0) return;
+            SessionHistory.Clear();
+            PersistSessionsLocked();
+        }
+
+        HistoryChanged?.Invoke();
+    }
+
+    public static void ExportSessionToCsv(GameSessionReport report, string filePath)
+    {
+        var lines = new List<string>(report.Timeline.Count + 2)
+        {
+            "ElapsedSeconds,FPS,FrameTimeMs,CpuTempC,CpuPowerW,GpuTempC,GpuPowerW,TotalPowerW"
+        };
+
+        foreach (var s in report.Timeline)
+        {
+            lines.Add(string.Join(",",
+                s.ElapsedSeconds.ToString("F1"),
+                s.Fps.ToString("F1"),
+                s.FrameTimeMs.ToString("F2"),
+                s.CpuTempC.ToString("F1"),
+                s.CpuPowerW.ToString("F1"),
+                s.GpuTempC.ToString("F1"),
+                s.GpuPowerW.ToString("F1"),
+                s.TotalPowerW.ToString("F1")));
+        }
+
+        File.WriteAllLines(filePath, lines);
     }
 }

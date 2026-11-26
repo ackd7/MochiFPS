@@ -52,6 +52,7 @@ public sealed class FpsMonitorService : IDisposable
     private Task? _evalTask;
 
     private int _activeGamePid;
+    private IntPtr _activeGameHwnd;
     private string _activeGameName = string.Empty;
     private string _activeGameTitle = string.Empty;
     private long _activeGameLastFrameTickMs;
@@ -283,10 +284,18 @@ public sealed class FpsMonitorService : IDisposable
                 else
                 {
                     _activeGameLastFrameTickMs = nowTick;
-                    if (fgPid == _activeGamePid && !string.IsNullOrWhiteSpace(fgTitle))
-                        _activeGameTitle = fgTitle;
+                    if (fgPid == _activeGamePid && fgHwnd != IntPtr.Zero)
+                    {
+                        _activeGameHwnd = fgHwnd;
+                        if (!string.IsNullOrWhiteSpace(fgTitle))
+                            _activeGameTitle = fgTitle;
+                    }
+                    else if (_activeGameHwnd == IntPtr.Zero || !NativeMethods.IsWindow(_activeGameHwnd))
+                    {
+                        _activeGameHwnd = NativeMethods.FindMainWindowForProcess(_activeGamePid);
+                    }
 
-                    BroadcastSnapshot(_activeGamePid, _activeGameName, _activeGameTitle, activeBuf, true);
+                    BroadcastSnapshot(_activeGamePid, _activeGameHwnd, _activeGameName, _activeGameTitle, activeBuf, true);
                     return;
                 }
             }
@@ -317,12 +326,13 @@ public sealed class FpsMonitorService : IDisposable
                     if (_consecutiveActiveTicks >= 4)
                     {
                         _activeGamePid = fgPid;
+                        _activeGameHwnd = fgHwnd != IntPtr.Zero ? fgHwnd : NativeMethods.FindMainWindowForProcess(fgPid);
                         _activeGameName = name;
                         _activeGameTitle = string.IsNullOrWhiteSpace(fgTitle) ? name : fgTitle;
                         _activeGameLastFrameTickMs = nowTick;
 
                         GameSessionStarted?.Invoke(_activeGamePid, _activeGameName, _activeGameTitle);
-                        BroadcastSnapshot(_activeGamePid, _activeGameName, _activeGameTitle, fgBuf, true);
+                        BroadcastSnapshot(_activeGamePid, _activeGameHwnd, _activeGameName, _activeGameTitle, fgBuf, true);
                         return;
                     }
                 }
@@ -358,6 +368,7 @@ public sealed class FpsMonitorService : IDisposable
         string endedTitle = _activeGameTitle;
 
         _activeGamePid = 0;
+        _activeGameHwnd = IntPtr.Zero;
         _activeGameName = string.Empty;
         _activeGameTitle = string.Empty;
         _consecutiveActiveTicks = 0;
@@ -385,7 +396,7 @@ public sealed class FpsMonitorService : IDisposable
         }
     }
 
-    private void BroadcastSnapshot(int pid, string name, string title, ProcessFrameBuffer buf, bool isActive)
+    private void BroadcastSnapshot(int pid, IntPtr hwnd, string name, string title, ProcessFrameBuffer buf, bool isActive)
     {
         double fps = 0;
         double frameTimeMs = 0;
@@ -447,6 +458,7 @@ public sealed class FpsMonitorService : IDisposable
         {
             Timestamp = DateTime.Now,
             ProcessId = pid,
+            WindowHandle = hwnd,
             ProcessName = name,
             WindowTitle = title,
             IsGameActive = isActive,

@@ -9,7 +9,12 @@
         Topmost="True"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
-        SizeToContent="WidthAndHeight">
+        SizeToContent="WidthAndHeight"
+        FontFamily="Cascadia Mono, Consolas, Segoe UI Variable, Segoe UI">
+
+    <Window.Resources>
+        <DropShadowEffect x:Key="RtssTextShadow" BlurRadius="3" ShadowDepth="1.2" Opacity="0.95" Color="#000000"/>
+    </Window.Resources>
 
     <Grid x:Name="RootGrid" Margin="4">
         <Grid.LayoutTransform>
@@ -17,90 +22,151 @@
         </Grid.LayoutTransform>
 
         <controls:SquircleBorder x:Name="GlassCard"
-                                 CornerRadius="18"
-                                 Background="#CC0E131D"
+                                 CornerRadius="16"
+                                 Background="#CC0A0E17"
                                  EnableSpecularRim="True"
                                  BorderThickness="1.1"
-                                 Padding="14,10">
+                                 Padding="12,9">
             <StackPanel Orientation="Vertical">
                 <!-- Unlock drag hint banner -->
                 <Border x:Name="DragHintBar"
                         Visibility="Collapsed"
-                        Background="#333482FF"
+                        Background="#383482FF"
                         CornerRadius="8"
                         Padding="8,3"
-                        Margin="0,0,0,8">
-                    <TextBlock Text="✥ 拖动悬浮窗调整位置（完成后点击锁定）"
-                               Foreground="#93C5FD"
-                               FontSize="10.5"
+                        Margin="0,0,0,7">
+                    <TextBlock Text="✥ 拖动调整相对游戏窗口位置（完成后锁定）"
+                               Foreground="#BFDBFE"
+                               FontSize="10"
                                FontWeight="SemiBold"
+                               FontFamily="Segoe UI Variable, Microsoft YaHei UI"
                                HorizontalAlignment="Center"/>
                 </Border>
 
-                <!-- Primary FPS Row -->
-                <StackPanel x:Name="FpsRow" Orientation="Horizontal" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-                        <TextBlock x:Name="TxtFps"
-                                   Text="--"
-                                   FontSize="28"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource AccentMintBrush}"
-                                   FontFamily="Segoe UI Variable, Segoe UI"/>
-                        <TextBlock Text="FPS"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   Margin="4,0,0,5"/>
-                    </StackPanel>
+                <!-- MODE 1 & 2: MSI Afterburner / RTSS Tabular Rows -->
+                <StackPanel x:Name="AfterburnerPanel" Orientation="Vertical">
+                    <!-- GPU Row -->
+                    <Grid x:Name="RowGpu" Margin="0,1.5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="42"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LblGpu" Text="GPU" FontSize="12" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentPurpleBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtGpuTemp" Text="--°C" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="#F8FAFC" MinWidth="40" TextAlignment="Right"
+                                       Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="TxtGpuLoad" Text="--%" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="#E2E8F0" MinWidth="40" TextAlignment="Right" Margin="8,0,0,0"
+                                       Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="TxtGpuPower" Text="--W" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="#CBD5E1" MinWidth="46" TextAlignment="Right" Margin="8,0,0,0"
+                                       Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="TxtGpuClock" Text="----MHz" FontSize="11.5" FontWeight="Medium"
+                                       Foreground="#94A3B8" MinWidth="58" TextAlignment="Right" Margin="8,0,0,0"
+                                       Visibility="Collapsed"
+                                       Typography.NumeralAlignment="Tabular"/>
+                        </StackPanel>
+                    </Grid>
 
-                    <StackPanel x:Name="SubFpsPanel" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtOnePctLow"
-                                   Text="1% Low --"
-                                   FontSize="11"
-                                   Foreground="#CBD5E1"/>
-                        <TextBlock x:Name="TxtFrameTime"
-                                   Text="-- ms"
-                                   FontSize="10.5"
-                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                    </StackPanel>
+                    <!-- VRAM Row -->
+                    <Grid x:Name="RowVram" Margin="0,1.5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="42"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LblVram" Text="MEM" FontSize="12" FontWeight="Bold"
+                                   Foreground="#C084FC" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtVram" Grid.Column="1" Text="-- / -- GB" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#E2E8F0" VerticalAlignment="Center"
+                                   Typography.NumeralAlignment="Tabular"/>
+                    </Grid>
 
-                    <controls:MiniSparkline x:Name="Sparkline"
-                                            Width="58" Height="24"
-                                            Margin="12,0,0,0"
-                                            VerticalAlignment="Center"/>
+                    <!-- CPU Row -->
+                    <Grid x:Name="RowCpu" Margin="0,1.5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="42"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LblCpu" Text="CPU" FontSize="12" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtCpuTemp" Text="--°C" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="#F8FAFC" MinWidth="40" TextAlignment="Right"
+                                       Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="TxtCpuLoad" Text="--%" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="#E2E8F0" MinWidth="40" TextAlignment="Right" Margin="8,0,0,0"
+                                       Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="TxtCpuPower" Text="--W" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="#CBD5E1" MinWidth="46" TextAlignment="Right" Margin="8,0,0,0"
+                                       Typography.NumeralAlignment="Tabular"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- RAM Row -->
+                    <Grid x:Name="RowRam" Margin="0,1.5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="42"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LblRam" Text="RAM" FontSize="12" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentAmberBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtRam" Grid.Column="1" Text="-- / -- GB" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#E2E8F0" VerticalAlignment="Center"
+                                   Typography.NumeralAlignment="Tabular"/>
+                    </Grid>
+
+                    <!-- Hairline Divider before FPS -->
+                    <Border x:Name="FpsDivider" Height="1" Background="#22FFFFFF" Margin="0,5,0,5"/>
+
+                    <!-- FPS / 1% Low / Frametime Row -->
+                    <Grid x:Name="RowFps" Margin="0,1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="42"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LblFps" Text="FPS" FontSize="12" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentMintBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtFps" Text="--" FontSize="15" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentMintBrush}" MinWidth="36" TextAlignment="Right"
+                                       Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="TxtOnePctLow" Text="1% --" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="#CBD5E1" VerticalAlignment="Center" Margin="10,0,0,0"
+                                       Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="TxtFrameTime" Text="-- ms" FontSize="11.5" FontWeight="Medium"
+                                       Foreground="#94A3B8" VerticalAlignment="Center" Margin="9,0,0,0"
+                                       Typography.NumeralAlignment="Tabular"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Frametime Graph (RTSS-style) -->
+                    <Border x:Name="SparklineHost"
+                            Background="#1A000000"
+                            CornerRadius="6"
+                            Padding="4,3"
+                            Margin="0,5,0,0">
+                        <controls:MiniSparkline x:Name="Sparkline" Height="22" MinWidth="175"/>
+                    </Border>
                 </StackPanel>
 
-                <!-- Subtle glass divider -->
-                <Border x:Name="MetricsDivider"
-                        Height="1"
-                        Background="#22FFFFFF"
-                        Margin="0,7,0,7"/>
-
-                <!-- Hardware Metrics Grid -->
-                <UniformGrid x:Name="HardwareMetricsPanel" Columns="2" HorizontalAlignment="Stretch">
-                    <!-- CPU -->
-                    <StackPanel x:Name="CpuMetricBox" Margin="0,0,12,0">
-                        <TextBlock Text="CPU" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}"/>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="TxtCpuTemp" Text="--°C" FontSize="12.5" FontWeight="SemiBold" Foreground="White" Margin="0,0,6,0"/>
-                            <TextBlock x:Name="TxtCpuPower" Text="--W" FontSize="12" Foreground="#94A3B8"/>
-                        </StackPanel>
-                    </StackPanel>
-
-                    <!-- GPU -->
-                    <StackPanel x:Name="GpuMetricBox">
-                        <TextBlock Text="GPU" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource AccentPurpleBrush}"/>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="TxtGpuTemp" Text="--°C" FontSize="12.5" FontWeight="SemiBold" Foreground="White" Margin="0,0,6,0"/>
-                            <TextBlock x:Name="TxtGpuPower" Text="--W" FontSize="12" Foreground="#94A3B8"/>
-                        </StackPanel>
-                    </StackPanel>
-                </UniformGrid>
-
-                <!-- Optional RAM row -->
-                <StackPanel x:Name="RamMetricBox" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed">
-                    <TextBlock Text="RAM" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource AccentAmberBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBlock x:Name="TxtRam" Text="-- / -- GB" FontSize="11.5" Foreground="#E2E8F0"/>
+                <!-- MODE 3: Mochi Compact Horizontal Pill -->
+                <StackPanel x:Name="CompactPanel" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock x:Name="TxtCompactFps" Text="-- FPS" FontSize="13.5" FontWeight="Bold"
+                               Foreground="{StaticResource AccentMintBrush}" VerticalAlignment="Center"
+                               Typography.NumeralAlignment="Tabular"/>
+                    <TextBlock x:Name="TxtCompactOnePct" Text="1% --" FontSize="11" FontWeight="Medium"
+                               Foreground="#CBD5E1" VerticalAlignment="Center" Margin="8,0,0,0"
+                               Typography.NumeralAlignment="Tabular"/>
+                    <Border Width="1" Height="13" Background="#2CFFFFFF" Margin="10,0"/>
+                    <TextBlock Text="GPU" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource AccentPurpleBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBlock x:Name="TxtCompactGpu" Text="--°C --W" FontSize="12" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"
+                               Typography.NumeralAlignment="Tabular"/>
+                    <Border Width="1" Height="13" Background="#2CFFFFFF" Margin="10,0"/>
+                    <TextBlock Text="CPU" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBlock x:Name="TxtCompactCpu" Text="--°C --W" FontSize="12" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"
+                               Typography.NumeralAlignment="Tabular"/>
                 </StackPanel>
             </StackPanel>
         </controls:SquircleBorder>

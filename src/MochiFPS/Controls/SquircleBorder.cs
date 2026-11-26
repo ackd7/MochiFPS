@@ -124,19 +124,32 @@ public sealed class SquircleBorder : Decorator
             dc.DrawGeometry(Background, null, geom);
         }
 
-        // Liquid Glass specular top-left rim highlight
+        // Liquid Glass specular top-left rim highlight & subtle inner refraction sheen
         if (EnableSpecularRim)
         {
+            var topSheen = new LinearGradientBrush
+            {
+                StartPoint = new System.Windows.Point(0, 0),
+                EndPoint = new System.Windows.Point(0, 1),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop(System.Windows.Media.Color.FromArgb(20, 255, 255, 255), 0.0),
+                    new GradientStop(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 0.28)
+                }
+            };
+            topSheen.Freeze();
+            dc.DrawGeometry(topSheen, null, geom);
+
             var specularBrush = new LinearGradientBrush
             {
                 StartPoint = new System.Windows.Point(0, 0),
                 EndPoint = new System.Windows.Point(1, 1),
                 GradientStops = new GradientStopCollection
                 {
-                    new GradientStop(System.Windows.Media.Color.FromArgb(88, 255, 255, 255), 0.0),
-                    new GradientStop(System.Windows.Media.Color.FromArgb(24, 255, 255, 255), 0.35),
-                    new GradientStop(System.Windows.Media.Color.FromArgb(10, 255, 255, 255), 0.7),
-                    new GradientStop(System.Windows.Media.Color.FromArgb(36, 160, 200, 255), 1.0)
+                    new GradientStop(System.Windows.Media.Color.FromArgb(105, 255, 255, 255), 0.0),
+                    new GradientStop(System.Windows.Media.Color.FromArgb(32, 255, 255, 255), 0.30),
+                    new GradientStop(System.Windows.Media.Color.FromArgb(12, 255, 255, 255), 0.68),
+                    new GradientStop(System.Windows.Media.Color.FromArgb(46, 130, 195, 255), 1.0)
                 }
             };
             specularBrush.Freeze();

@@ -163,6 +163,7 @@ public sealed class HardwareMonitorService : IDisposable
                     snap.CpuPowerW = PickSensorValue(hw, SensorType.Power,
                         "CPU Package", "Package", "CPU Cores", "Core");
                     snap.CpuLoadPercent = PickSensorValue(hw, SensorType.Load, "CPU Total");
+                    snap.CpuClockMhz = PickSensorValue(hw, SensorType.Clock, "Core #1", "CPU Core #1", "Core Average");
                     break;
 
                 case HardwareType.GpuNvidia:
@@ -199,6 +200,8 @@ public sealed class HardwareMonitorService : IDisposable
                 "GPU Package", "GPU Power", "GPU Core", "Total Board Power", "Package");
             snap.GpuLoadPercent = PickSensorValue(primaryGpu, SensorType.Load,
                 "GPU Core", "D3D 3D");
+            snap.GpuClockMhz = PickSensorValue(primaryGpu, SensorType.Clock,
+                "GPU Core", "GPU Shader");
             snap.GpuMemoryUsedMb = PickSensorValue(primaryGpu, SensorType.SmallData, "GPU Memory Used");
             snap.GpuMemoryTotalMb = PickSensorValue(primaryGpu, SensorType.SmallData, "GPU Memory Total");
         }

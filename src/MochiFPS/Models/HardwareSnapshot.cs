@@ -17,6 +17,7 @@ public sealed class SensorReading
         "°C" => $"{Value:F0} °C",
         "W" => $"{Value:F1} W",
         "%" => $"{Value:F0} %",
+        "MHz" => $"{Value:F0} MHz",
         _ => $"{Value:F1} {Unit}"
     };
 }
@@ -29,12 +30,14 @@ public sealed class HardwareSnapshot
     public float CpuTempC { get; set; }
     public float CpuPowerW { get; set; }
     public float CpuLoadPercent { get; set; }
+    public float CpuClockMhz { get; set; }
 
     public string GpuName { get; set; } = "GPU";
     public float GpuTempC { get; set; }
     public float GpuHotspotTempC { get; set; }
     public float GpuPowerW { get; set; }
     public float GpuLoadPercent { get; set; }
+    public float GpuClockMhz { get; set; }
     public float GpuMemoryUsedMb { get; set; }
     public float GpuMemoryTotalMb { get; set; }
 

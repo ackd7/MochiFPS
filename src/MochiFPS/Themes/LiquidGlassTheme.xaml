@@ -1,12 +1,14 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Design Tokens: Inspired by feice11/mochi-compose (Liquid Glass & G2 corners) + compose-miuix-ui/miuix (HyperOS) -->
-    <Color x:Key="GlassBgDeep">#E60E1117</Color>
-    <Color x:Key="GlassSurface">#20FFFFFF</Color>
-    <Color x:Key="GlassCardBg">#16FFFFFF</Color>
+    <!-- Design Tokens: Inspired by feice11/mochi-compose (Liquid Glass, G2 corners, iOS 26 motion) + compose-miuix-ui/miuix (HyperOS) -->
+    <Color x:Key="GlassBgDeep">#EC0A0D14</Color>
+    <Color x:Key="GlassSurface">#1EFFFFFF</Color>
+    <Color x:Key="GlassCardBg">#13FFFFFF</Color>
+    <Color x:Key="GlassCardElevated">#1CFFFFFF</Color>
     <Color x:Key="GlassCardHover">#24FFFFFF</Color>
-    <Color x:Key="GlassBorder">#2EFFFFFF</Color>
+    <Color x:Key="GlassBorder">#2CFFFFFF</Color>
+    <Color x:Key="GlassDivider">#16FFFFFF</Color>
 
     <Color x:Key="AccentBlue">#3482FF</Color>
     <Color x:Key="AccentCyan">#38BDF8</Color>
@@ -14,11 +16,14 @@
     <Color x:Key="AccentAmber">#FBBF24</Color>
     <Color x:Key="AccentCoral">#FB7185</Color>
     <Color x:Key="AccentPurple">#A78BFA</Color>
+    <Color x:Key="AccentOrange">#FB923C</Color>
 
     <SolidColorBrush x:Key="WindowBgBrush" Color="{StaticResource GlassBgDeep}"/>
     <SolidColorBrush x:Key="CardBgBrush" Color="{StaticResource GlassCardBg}"/>
+    <SolidColorBrush x:Key="CardElevatedBrush" Color="{StaticResource GlassCardElevated}"/>
     <SolidColorBrush x:Key="CardHoverBrush" Color="{StaticResource GlassCardHover}"/>
     <SolidColorBrush x:Key="BorderBrushSubtle" Color="{StaticResource GlassBorder}"/>
+    <SolidColorBrush x:Key="DividerBrush" Color="{StaticResource GlassDivider}"/>
 
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC"/>
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#94A3B8"/>
@@ -30,20 +35,34 @@
     <SolidColorBrush x:Key="AccentAmberBrush" Color="{StaticResource AccentAmber}"/>
     <SolidColorBrush x:Key="AccentCoralBrush" Color="{StaticResource AccentCoral}"/>
     <SolidColorBrush x:Key="AccentPurpleBrush" Color="{StaticResource AccentPurple}"/>
+    <SolidColorBrush x:Key="AccentOrangeBrush" Color="{StaticResource AccentOrange}"/>
 
     <LinearGradientBrush x:Key="WindowAmbientGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#E80C1018" Offset="0"/>
-        <GradientStop Color="#E8111827" Offset="0.5"/>
-        <GradientStop Color="#E80D1320" Offset="1"/>
+        <GradientStop Color="#EE090C13" Offset="0"/>
+        <GradientStop Color="#EE0E1525" Offset="0.5"/>
+        <GradientStop Color="#EE0B101B" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="HeroAccentGlassBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#383482FF" Offset="0"/>
-        <GradientStop Color="#2238BDF8" Offset="0.55"/>
-        <GradientStop Color="#18A78BFA" Offset="1"/>
+        <GradientStop Color="#423482FF" Offset="0"/>
+        <GradientStop Color="#2838BDF8" Offset="0.52"/>
+        <GradientStop Color="#22A78BFA" Offset="1"/>
     </LinearGradientBrush>
 
-    <!-- HyperOS / Miuix + iOS Spring Toggle Switch -->
+    <LinearGradientBrush x:Key="SubtleMintGlassBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#2C34D399" Offset="0"/>
+        <GradientStop Color="#1238BDF8" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Miuix Grouped Section Caption -->
+    <Style x:Key="MiuixSectionCaptionStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="#8A9AB5"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="6,2,0,8"/>
+    </Style>
+
+    <!-- HyperOS / Miuix + iOS 26 Spring Toggle Switch -->
     <Style x:Key="MiuixSwitchStyle" TargetType="CheckBox">
         <Setter Property="Width" Value="48"/>
         <Setter Property="Height" Value="28"/>
@@ -57,7 +76,7 @@
                                 BorderBrush="#28FFFFFF"
                                 BorderThickness="1">
                             <Border.Background>
-                                <SolidColorBrush x:Name="TrackBrush" Color="#33FFFFFF"/>
+                                <SolidColorBrush x:Name="TrackBrush" Color="#2CFFFFFF"/>
                             </Border.Background>
                             <Border x:Name="Thumb"
                                     Width="22" Height="22"
@@ -65,9 +84,13 @@
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Center"
                                     Margin="2,0,0,0"
-                                    Background="White">
+                                    Background="White"
+                                    RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform>
-                                    <TranslateTransform x:Name="ThumbTranslate" X="0"/>
+                                    <TransformGroup>
+                                        <ScaleTransform x:Name="ThumbScale" ScaleX="1" ScaleY="1"/>
+                                        <TranslateTransform x:Name="ThumbTranslate" X="0"/>
+                                    </TransformGroup>
                                 </Border.RenderTransform>
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.35" Color="Black"/>
@@ -76,6 +99,24 @@
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleX" To="1.15" Duration="0:0:0.09"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleY" To="0.93" Duration="0:0:0.09"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
@@ -84,7 +125,7 @@
                                                          Storyboard.TargetProperty="X"
                                                          To="20" Duration="0:0:0.24">
                                             <DoubleAnimation.EasingFunction>
-                                                <BackEase EasingMode="EaseOut" Amplitude="0.32"/>
+                                                <BackEase EasingMode="EaseOut" Amplitude="0.34"/>
                                             </DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                         <ColorAnimation Storyboard.TargetName="TrackBrush"
@@ -105,7 +146,7 @@
                                         </DoubleAnimation>
                                         <ColorAnimation Storyboard.TargetName="TrackBrush"
                                                         Storyboard.TargetProperty="Color"
-                                                        To="#33FFFFFF" Duration="0:0:0.18"/>
+                                                        To="#2CFFFFFF" Duration="0:0:0.18"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
@@ -116,7 +157,7 @@
         </Setter>
     </Style>
 
-    <!-- Miuix Capsule Navigation RadioButton -->
+    <!-- Miuix Capsule Sidebar Navigation RadioButton -->
     <Style x:Key="MiuixNavRadioStyle" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="FontSize" Value="13.5"/>
@@ -132,7 +173,11 @@
                             Background="Transparent"
                             BorderBrush="Transparent"
                             BorderThickness="1"
-                            Padding="14,0">
+                            Padding="14,0"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="PillScale" ScaleX="1" ScaleY="1"/>
+                        </Border.RenderTransform>
                         <ContentPresenter VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -140,9 +185,27 @@
                             <Setter TargetName="Pill" Property="Background" Value="#16FFFFFF"/>
                             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                         </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PillScale" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.08"/>
+                                        <DoubleAnimation Storyboard.TargetName="PillScale" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.08"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PillScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="PillScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Pill" Property="Background" Value="#2A3482FF"/>
-                            <Setter TargetName="Pill" Property="BorderBrush" Value="#553482FF"/>
+                            <Setter TargetName="Pill" Property="Background" Value="#2E3482FF"/>
+                            <Setter TargetName="Pill" Property="BorderBrush" Value="#5E60A5FA"/>
                             <Setter Property="Foreground" Value="#FFFFFF"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
@@ -152,33 +215,88 @@
         </Setter>
     </Style>
 
-    <!-- Miuix Liquid Glass Pill Button -->
+    <!-- Mochi / iOS 26 Floating Segmented Control RadioButton -->
+    <Style x:Key="MiuixSegmentedRadioStyle" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="#94A3B8"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="SegBd"
+                            CornerRadius="10"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="1"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="#E2E8F0"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="SegBd" Property="Background" Value="#343482FF"/>
+                            <Setter TargetName="SegBd" Property="BorderBrush" Value="#6060A5FA"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Miuix Liquid Glass Pill Button with iOS Press Scale -->
     <Style x:Key="MiuixPillButtonStyle" TargetType="Button">
         <Setter Property="Foreground" Value="White"/>
-        <Setter Property="Background" Value="#24FFFFFF"/>
-        <Setter Property="BorderBrush" Value="#30FFFFFF"/>
+        <Setter Property="Background" Value="#1EFFFFFF"/>
+        <Setter Property="BorderBrush" Value="#2EFFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="16,8"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="15,8"/>
+        <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd"
-                            CornerRadius="14"
+                            CornerRadius="13"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            Padding="{TemplateBinding Padding}">
+                            Padding="{TemplateBinding Padding}"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="BtnScale" ScaleX="1" ScaleY="1"/>
+                        </Border.RenderTransform>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#36FFFFFF"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#30FFFFFF"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#48FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.8"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleX" To="0.96" Duration="0:0:0.08"/>
+                                        <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleY" To="0.96" Duration="0:0:0.08"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -188,33 +306,52 @@
 
     <Style x:Key="MiuixAccentButtonStyle" TargetType="Button" BasedOn="{StaticResource MiuixPillButtonStyle}">
         <Setter Property="Background" Value="{StaticResource AccentBlueBrush}"/>
-        <Setter Property="BorderBrush" Value="#66FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#6693C5FD"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
-    <!-- Miuix Search / Input TextBox -->
+    <Style x:Key="MiuixDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource MiuixPillButtonStyle}">
+        <Setter Property="Background" Value="#24FB7185"/>
+        <Setter Property="BorderBrush" Value="#48FB7185"/>
+        <Setter Property="Foreground" Value="#FDA4AF"/>
+    </Style>
+
+    <!-- Miuix Search / Input TextBox with Tag-based placeholder watermark -->
     <Style x:Key="MiuixTextBoxStyle" TargetType="TextBox">
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="CaretBrush" Value="{StaticResource AccentBlueBrush}"/>
-        <Setter Property="Background" Value="#1AFFFFFF"/>
-        <Setter Property="BorderBrush" Value="#28FFFFFF"/>
+        <Setter Property="Background" Value="#16FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#26FFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="14,9"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="13,8"/>
+        <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Bd"
-                            CornerRadius="14"
+                            CornerRadius="13"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        <Grid>
+                            <TextBlock x:Name="PlaceholderText"
+                                       Text="{TemplateBinding Tag}"
+                                       Foreground="#64748B"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       Margin="{TemplateBinding Padding}"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
                         <Trigger Property="IsFocused" Value="True">
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBlueBrush}"/>
-                            <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#20FFFFFF"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -230,13 +367,13 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid VerticalAlignment="Center">
-                        <Border Height="8" CornerRadius="4" Background="#24FFFFFF"/>
+                        <Border Height="7" CornerRadius="3.5" Background="#22FFFFFF"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge">
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
-                                            <Border Height="8" CornerRadius="4" Background="{StaticResource AccentBlueBrush}"/>
+                                            <Border Height="7" CornerRadius="3.5" Background="{StaticResource AccentBlueBrush}"/>
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>
@@ -245,18 +382,18 @@
                                 <RepeatButton Command="Slider.IncreaseLarge">
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
-                                            <Border Height="8" Background="Transparent"/>
+                                            <Border Height="7" Background="Transparent"/>
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>
                             </Track.IncreaseRepeatButton>
                             <Track.Thumb>
-                                <Thumb Width="20" Height="20">
+                                <Thumb Width="19" Height="19">
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border CornerRadius="10" Background="White" BorderBrush="#44000000" BorderThickness="1">
+                                            <Border CornerRadius="9.5" Background="White" BorderBrush="#44000000" BorderThickness="1">
                                                 <Border.Effect>
-                                                    <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.35" Color="Black"/>
+                                                    <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.38" Color="Black"/>
                                                 </Border.Effect>
                                             </Border>
                                         </ControlTemplate>
@@ -290,6 +427,49 @@
                             <Setter Property="Foreground" Value="White"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Sleek Floating Liquid Glass ScrollBar (replaces default grey Windows scrollbar) -->
+    <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="6"/>
+        <Setter Property="MinWidth" Value="6"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="Transparent">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" IsTabStop="False"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" IsTabStop="False"/>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border x:Name="ThumbBd"
+                                                    Background="#34FFFFFF"
+                                                    CornerRadius="3"
+                                                    Margin="0,2"/>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ThumbBd" Property="Background" Value="#5CFFFFFF"/>
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="ThumbBd" Property="Background" Value="#883482FF"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

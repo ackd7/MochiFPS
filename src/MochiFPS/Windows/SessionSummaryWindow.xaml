@@ -131,15 +131,17 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Grid Grid.Row="0" Margin="0,0,0,8">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="TabFps" Content="帧率曲线 (FPS)" GroupName="ChartTab" IsChecked="True"
-                                         Style="{StaticResource MiuixNavRadioStyle}" Height="32" Margin="0,0,8,0" Checked="ChartTab_Checked"/>
-                            <RadioButton x:Name="TabPower" Content="功耗曲线 (W)" GroupName="ChartTab"
-                                         Style="{StaticResource MiuixNavRadioStyle}" Height="32" Margin="0,0,8,0" Checked="ChartTab_Checked"/>
-                            <RadioButton x:Name="TabTemp" Content="温度曲线 (°C)" GroupName="ChartTab"
-                                         Style="{StaticResource MiuixNavRadioStyle}" Height="32" Checked="ChartTab_Checked"/>
-                        </StackPanel>
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Border Background="#14FFFFFF" CornerRadius="12" Padding="3" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="TabFps" Content="帧率曲线 (FPS)" GroupName="ChartTab" IsChecked="True"
+                                             Style="{StaticResource MiuixSegmentedRadioStyle}" Checked="ChartTab_Checked"/>
+                                <RadioButton x:Name="TabPower" Content="功耗曲线 (W)" GroupName="ChartTab"
+                                             Style="{StaticResource MiuixSegmentedRadioStyle}" Checked="ChartTab_Checked"/>
+                                <RadioButton x:Name="TabTemp" Content="温度曲线 (°C)" GroupName="ChartTab"
+                                             Style="{StaticResource MiuixSegmentedRadioStyle}" Checked="ChartTab_Checked"/>
+                            </StackPanel>
+                        </Border>
                         <TextBlock x:Name="TxtChartLegend" HorizontalAlignment="Right" VerticalAlignment="Center"
                                    FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
                     </Grid>

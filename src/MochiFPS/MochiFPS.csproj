@@ -10,10 +10,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>MochiFPS</AssemblyName>
     <RootNamespace>MochiFPS</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>MochiFPS</Authors>
     <Product>MochiFPS</Product>
     <Description>Lightweight Windows Game FPS, Power &amp; Temperature Monitor with Liquid Glass UI</Description>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
